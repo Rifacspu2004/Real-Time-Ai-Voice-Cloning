@@ -1,42 +1,57 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from datetime import datetime, timedelta
 import os
-from werkzeug.utils import secure_filename
-from voice_processing import process_voice
+import glob
+
+from voice_processing import generate_speech  # Make sure this is defined correctly
 
 app = Flask(__name__)
-CORS(app)  # Enable Cross-Origin Resource Sharing
+CORS(app)
 
-# Upload folder for user voice files
-UPLOAD_FOLDER = "uploads"
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+# Directory to store generated audio files
+AUDIO_DIR = os.path.join("static", "audio")
+os.makedirs(AUDIO_DIR, exist_ok=True)
 
-@app.route('/')
+# Optional: Cleanup old audio files
+def cleanup_old_files():
+    now = datetime.now()
+    for file_path in glob.glob(os.path.join(AUDIO_DIR, "*.mp3")):
+        created_time = datetime.fromtimestamp(os.path.getctime(file_path))
+        if now - created_time > timedelta(hours=1):
+            os.remove(file_path)
+
+@app.route("/")
 def home():
-    return jsonify({"message": "Welcome to RIFATH'S MIMICRY API"})
+    return jsonify({"message": "Welcome to RIFATH'S MIMICRY Voice API"})
 
-@app.route('/mimic', methods=['POST'])
+@app.route("/mimic_voice", methods=["POST"])
 def mimic_voice():
-    """Handles voice mimicry requests"""
-    if 'file' not in request.files:
-        return jsonify({"error": "No file uploaded"}), 400
+    data = request.get_json()
+    text = data.get("text")
+    voice = data.get("voice", "en-US-Wavenet-D")  # Default Google voice if none provided
 
-    file = request.files['file']
-    voice_type = request.form.get('voice_type')
+    if not text:
+        return jsonify({"error": "Missing 'text' in request"}), 400
 
-    if file.filename == '':
-        return jsonify({"error": "No selected file"}), 400
+    # Cleanup old audio files
+    cleanup_old_files()
 
-    # Secure the file name and save it
-    filename = secure_filename(file.filename)
-    filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
-    file.save(filepath)
+    # Unique filename using timestamp
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S%f")
+    filename = f"mimic_{timestamp}.mp3"
+    output_path = os.path.join(AUDIO_DIR, filename)
 
-    # Process the voice with AI (placeholder function)
-    mimicked_voice_path = process_voice(filepath, voice_type)
+    # Generate voice
+    success = generate_speech(text, output_path, voice)
 
-    return jsonify({"mimicked_voice_url": mimicked_voice_path})
+    if not success:
+        return jsonify({"error": "Voice generation failed"}), 500
 
-if __name__ == '__main__':
+    # Return the public path so frontend can play it
+    return jsonify({
+        "audioPath": f"/static/audio/{filename}"
+    })
+
+if __name__ == "__main__":
     app.run(debug=True)

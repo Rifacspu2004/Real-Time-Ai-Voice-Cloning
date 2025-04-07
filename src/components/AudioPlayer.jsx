@@ -1,35 +1,56 @@
-import { useState, useRef } from "react";
-import { Play, PauseCircle } from "lucide-react";
+import React, { useState } from "react";
 
-const AudioPlayer = ({ audioSrc }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef(null);
+const AudioPlayer = () => {
+    const [text, setText] = useState("");
+    const [voice, setVoice] = useState("en-US-Wavenet-F"); // or any voice supported
+    const [audioUrl, setAudioUrl] = useState(null);
 
-  const togglePlay = () => {
-    if (!audioSrc) return;
+    const mimicVoice = async () => {
+        if (!text) {
+            alert("Please enter text to mimic!");
+            return;
+        }
 
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
+        try {
+            const response = await fetch("http://127.0.0.1:5000/mimic_voice", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ text, voice }),
+            });
 
-  return (
-    <div className="flex flex-col items-center mt-6">
-      <audio ref={audioRef} src={audioSrc} onEnded={() => setIsPlaying(false)} />
-      <button
-        onClick={togglePlay}
-        className={`flex items-center gap-2 px-6 py-3 rounded-full text-lg font-semibold transition-all shadow-lg
-          ${isPlaying ? "bg-gradient-to-r from-red-400 to-pink-600 text-white" : "bg-gradient-to-r from-green-400 to-blue-600 text-white"} 
-          hover:scale-110 active:scale-95`}
-      >
-        {isPlaying ? <PauseCircle size={24} /> : <Play size={24} />}
-        {isPlaying ? "Pause Audio" : "Play Mimicked Voice"}
-      </button>
-    </div>
-  );
+            const data = await response.json();
+
+            if (response.ok) {
+                const fullUrl = `http://127.0.0.1:5000${data.audio_url}`;
+                setAudioUrl(fullUrl);
+            } else {
+                alert(data.error || "Error generating voice!");
+            }
+        } catch (err) {
+            console.error("Error:", err);
+            alert("Something went wrong!");
+        }
+    };
+
+    return (
+        <div>
+            <textarea
+                placeholder="Enter text..."
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+            />
+            <button onClick={mimicVoice}>Generate Voice</button>
+
+            {audioUrl && (
+                <audio controls>
+                    <source src={audioUrl} type="audio/mpeg" />
+                    Your browser does not support the audio element.
+                </audio>
+            )}
+        </div>
+    );
 };
 
 export default AudioPlayer;

@@ -7,12 +7,71 @@ import AudioPlayer from "../components/AudioPlayer";
 const VoiceMimic = () => {
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [audioSrc, setAudioSrc] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
 
-  const handleMimic = (text) => {
+  // ✅ Text to mimic handler (JSON-based response)
+  const handleMimic = async (text) => {
     if (!selectedVoice) return alert("Please select a voice first!");
 
-    const fakeAudioUrl = `https://fake-audio.com/${selectedVoice}-mimic.mp3`;
-    setAudioSrc(fakeAudioUrl);
+    try {
+      const response = await fetch("http://127.0.0.1:5000/mimic_voice", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: text,
+          voice: selectedVoice,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || "Failed to fetch audio");
+      }
+
+      const data = await response.json();
+      const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
+      setAudioSrc(fullUrl);
+
+      // Autoplay
+      const audio = new Audio(fullUrl);
+      audio.play();
+    } catch (error) {
+      console.error("API Error:", error.message);
+      alert("Failed to fetch audio.");
+    }
+  };
+
+  // ✅ File upload mimic handler (if you're using it later)
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    setSelectedFile(file);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("voice", selectedVoice);
+
+    try {
+      const response = await fetch("http://127.0.0.1:5000/mimic-voice", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Failed to mimic from file");
+
+      const data = await response.json();
+      const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
+      setAudioSrc(fullUrl);
+
+      const audio = new Audio(fullUrl);
+      audio.play();
+    } catch (error) {
+      console.error("Error:", error.message);
+      alert("Error processing voice file!");
+    }
   };
 
   return (
@@ -21,9 +80,21 @@ const VoiceMimic = () => {
         <h2 className="text-4xl font-extrabold text-yellow-400 mb-4 animate-bounce">
           Choose a Celebrity Voice
         </h2>
+
         <VoiceSelector onSelect={setSelectedVoice} />
         {selectedVoice && <FaceGeneration selectedVoice={selectedVoice} />}
+
         <TextToMimic onMimic={handleMimic} />
+
+        {/* 🎙️ Upload your own voice file */}
+        <input
+          type="file"
+          accept="audio/*"
+          onChange={handleFileUpload}
+          className="mt-4"
+        />
+
+        {/* 🎧 Audio output */}
         {audioSrc && <AudioPlayer audioSrc={audioSrc} />}
       </div>
     </div>
