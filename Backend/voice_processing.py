@@ -6,7 +6,6 @@ KEY_PATH = r"C:\Users\FAZIL RIFATH\rifaths-mimicry\Backend\google-key.json"
 
 # ✅ Initialize the Google Cloud TTS client
 client = texttospeech.TextToSpeechClient.from_service_account_file(KEY_PATH)
-
 def generate_speech(text, output_path, voice="default"):
     try:
         from google.cloud import texttospeech
