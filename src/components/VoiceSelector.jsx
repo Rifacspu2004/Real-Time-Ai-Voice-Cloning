@@ -1,4 +1,11 @@
-const voices = ["Joseph Vijay", "Rajinikanth", "Kamal Haasan", "Ajith Kumar", "Suriya"];
+const voices = [
+  { label: "Robotic (Studio)", value: "en-US-Studio-M" },
+  { label: "Default Male", value: "en-US-Wavenet-D" },
+  { label: "Female Voice", value: "en-US-Wavenet-F" },
+  { label: "Old Man (UK)", value: "en-GB-Wavenet-B" },
+  { label: "Tamil Female", value: "ta-IN-Wavenet-A" },      // ✅ Tamil realistic
+  { label: "Tamil Standard", value: "ta-IN-Standard-A" },  // ✅ Tamil basic
+];
 
 const VoiceSelector = ({ onSelect }) => {
   return (
@@ -8,7 +15,9 @@ const VoiceSelector = ({ onSelect }) => {
     >
       <option value="">Select a Voice</option>
       {voices.map((voice, index) => (
-        <option key={index} value={voice}>{voice}</option>
+        <option key={index} value={voice.value}>
+          {voice.label}
+        </option>
       ))}
     </select>
   );

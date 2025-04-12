@@ -21,7 +21,7 @@ const VoiceMimic = () => {
         },
         body: JSON.stringify({
           text: text,
-          voice: selectedVoice,
+          voice: selectedVoice, // Sends user-friendly voice label like "Robotic"
         }),
       });
 
@@ -43,7 +43,7 @@ const VoiceMimic = () => {
     }
   };
 
-  // ✅ File upload mimic handler (if you're using it later)
+  // ✅ File upload mimic handler (future use)
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -81,9 +81,11 @@ const VoiceMimic = () => {
           Choose a Celebrity Voice
         </h2>
 
+        {/* 🎤 Voice Selector */}
         <VoiceSelector onSelect={setSelectedVoice} />
         {selectedVoice && <FaceGeneration selectedVoice={selectedVoice} />}
 
+        {/* ✍️ Text Input */}
         <TextToMimic onMimic={handleMimic} />
 
         {/* 🎙️ Upload your own voice file */}

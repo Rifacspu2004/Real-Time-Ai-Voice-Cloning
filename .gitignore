@@ -24,3 +24,4 @@ yarn-error.log*
 /venv
 Backend/.env
 Backend/google-key.json
+Backend/rifa-key.json
