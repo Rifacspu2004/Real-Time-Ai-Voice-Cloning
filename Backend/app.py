@@ -29,7 +29,7 @@ def home():
 def mimic_voice():
     data = request.get_json()
     text = data.get("text")
-    voice = data.get("voice", "en-US-Wavenet-D")  # Default Google voice if none provided
+    voice_label = data.get("voice", "Default")  # Accept frontend voice label like "Robotic", "Old Man", etc.
 
     if not text:
         return jsonify({"error": "Missing 'text' in request"}), 400
@@ -37,18 +37,18 @@ def mimic_voice():
     # Cleanup old audio files
     cleanup_old_files()
 
-    # Unique filename using timestamp
+    # Generate unique filename using timestamp
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S%f")
     filename = f"mimic_{timestamp}.mp3"
     output_path = os.path.join(AUDIO_DIR, filename)
 
-    # Generate voice
-    success = generate_speech(text, output_path, voice)
+    # Generate speech using the selected voice
+    success = generate_speech(text, output_path, voice_label)
 
     if not success:
         return jsonify({"error": "Voice generation failed"}), 500
 
-    # Return the public path so frontend can play it
+    # Return the relative URL to the generated audio
     return jsonify({
         "audioPath": f"/static/audio/{filename}"
     })
