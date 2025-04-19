@@ -1,10 +1,10 @@
 const voices = [
-  { label: "Robotic (Studio)", value: "en-US-Studio-M" },
-  { label: "Default Male", value: "en-US-Wavenet-D" },
-  { label: "Female Voice", value: "en-US-Wavenet-F" },
-  { label: "Old Man (UK)", value: "en-GB-Wavenet-B" },
-  { label: "Tamil Female", value: "ta-IN-Wavenet-A" },      // ✅ Tamil realistic
-  { label: "Tamil Standard", value: "ta-IN-Standard-A" },  // ✅ Tamil basic
+    { label: "Rachel (Realistic)", value: "Rachel" },
+    { label: "Domi (Warm Female)", value: "Domi" },
+    { label: "Antoni (British Male)", value: "Antoni" },
+    { label: "Bella (Crisp Female)", value: "Bella" },
+    { label: "Elli (Natural Female)", value: "Elli" },
+    { label: "Arnold (Strong Male)", value: "Arnold" }, // if enabled in your voice list 
 ];
 
 const VoiceSelector = ({ onSelect }) => {

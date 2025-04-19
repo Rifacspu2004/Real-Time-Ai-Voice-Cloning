@@ -1,57 +1,89 @@
 import os
-from google.cloud import texttospeech
+import requests
+from shutil import copyfile
+import io
+from google.cloud import speech
+from google.oauth2 import service_account
 
-# ✅ Full path to your service account key file
-KEY_PATH = r"C:\Users\FAZIL RIFATH\rifaths-mimicry\Backend\rifa-key.json"
+# ✅ Direct ElevenLabs API Key (hardcoded for now)
+ELEVEN_API_KEY = "sk_ec6d30436b44c5f674eea2bc4fea7b15b509f5ecf1fa082b"
 
-# ✅ Set the environment variable (if not already set)
-os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = KEY_PATH
-
-# ✅ Initialize the Google Cloud TTS client
-client = texttospeech.TextToSpeechClient()
-
-# ✅ Mapping of friendly labels to actual Google TTS voices
+# ✅ Voice IDs from ElevenLabs Dashboard
 VOICE_MAP = {
-    "Robotic (Studio)": "en-US-Studio-M",
-    "Default Male": "en-US-Wavenet-D",
-    "Female Voice": "en-US-Wavenet-F",
-    "Old Man (UK)": "en-GB-Wavenet-B",
-    "Tamil Female": "ta-IN-Wavenet-A",
-    "Tamil Standard": "ta-IN-Standard-A",
-    "Default": "en-US-Wavenet-D"  # ✅ fallback if voice is unknown
+    "Rachel": "EXAVITQu4vr4xnSDxMaL",
+    "Domi": "pnInz6obpgDQGcFmaJgB",
+    "Antoni": "ErXwobaYiN019PkySvjV",
+    "Bella": "FvJj5cT3nEjNWYzb8T14",
+    "Elli": "MF3mGyEYCl7XYWbV9V6O",
+    "Arnold": "VR6AewLTigWG4xSOukaG",
+    "Default": "EXAVITQu4vr4xnSDxMaL"
 }
 
-def generate_speech(text, output_path, voice="Default"):
+# ✅ Generate speech from text using ElevenLabs
+def generate_speech(text, output_path, voice="Rachel", output_dir="static/audio"):
     try:
-        # ✅ Use direct voice value if it's valid, else fallback to default
-        selected_voice = voice if voice in VOICE_MAP.values() else VOICE_MAP["Default"]
+        voice_id = VOICE_MAP.get(voice, VOICE_MAP["Default"])
 
-        # ✅ Extract language code from the voice name (e.g., en-US from en-US-Wavenet-D)
-        language_code = "-".join(selected_voice.split("-")[:2])
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+        headers = {
+            "xi-api-key": ELEVEN_API_KEY,
+            "Content-Type": "application/json"
+        }
+        data = {
+            "text": text,
+            "voice_settings": {
+                "stability": 0.5,
+                "similarity_boost": 0.75
+            }
+        }
 
-        # ✅ Prepare TTS input and configuration
-        synthesis_input = texttospeech.SynthesisInput(text=text)
-        voice_params = texttospeech.VoiceSelectionParams(
-            language_code=language_code,
-            name=selected_voice
-        )
+        response = requests.post(url, headers=headers, json=data)
 
-        audio_config = texttospeech.AudioConfig(
-            audio_encoding=texttospeech.AudioEncoding.MP3
-        )
+        if response.status_code == 200:
+            with open(output_path, "wb") as f:
+                f.write(response.content)
+            return output_path
+        else:
+            print("❌ Error from ElevenLabs:", response.status_code, response.text)
+            return None
 
-        # ✅ Synthesize speech
-        response = client.synthesize_speech(
-            input=synthesis_input,
-            voice=voice_params,
-            audio_config=audio_config
-        )
+    except Exception as e:
+        print("❌ Exception occurred during speech generation:", e)
+        return None
 
-        # ✅ Write the audio content to file
-        with open(output_path, "wb") as out:
-            out.write(response.audio_content)
-
+# ✅ Mimic from file (placeholder - just copies the audio)
+def mimic_from_file(input_path, output_path, voice="Rachel"):
+    try:
+        copyfile(input_path, output_path)
         return True
     except Exception as e:
-        print("Error:", e)
+        print("❌ Error mimicking from file:", e)
         return False
+
+# ✅ Transcribe audio using Google Speech-to-Text (no .env)
+def transcribe_audio(filepath):
+    try:
+        # ✅ Load credentials directly from file path (REPLACE this with your actual JSON file path)
+        credential_path = "C:/Users/FAZIL RIFATH/Downloads/rifa-key.json"  # 🟡 Replace this
+        credentials = service_account.Credentials.from_service_account_file(credential_path)
+        client = speech.SpeechClient(credentials=credentials)
+
+        with io.open(filepath, "rb") as audio_file:
+            content = audio_file.read()
+
+        audio = speech.RecognitionAudio(content=content)
+
+        config = speech.RecognitionConfig(
+            encoding=speech.RecognitionConfig.AudioEncoding.ENCODING_UNSPECIFIED,
+            language_code="en-US"
+        )
+
+        response = client.recognize(config=config, audio=audio)
+
+        transcript = " ".join([result.alternatives[0].transcript for result in response.results])
+        print("🧠 Transcription from Google:", transcript)
+        return transcript
+
+    except Exception as e:
+        print("❌ Google transcription failed:", e)
+        return ""

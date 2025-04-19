@@ -43,10 +43,11 @@ const VoiceMimic = () => {
     }
   };
 
-  // ✅ File upload mimic handler (future use)
+  // ✅ File upload mimic handler (FIXED)
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    if (!selectedVoice) return alert("Please select a voice first!");
 
     setSelectedFile(file);
 
@@ -55,9 +56,10 @@ const VoiceMimic = () => {
     formData.append("voice", selectedVoice);
 
     try {
-      const response = await fetch("http://127.0.0.1:5000/mimic-voice", {
+      const response = await fetch("http://127.0.0.1:5000/mimic_from_file", {
         method: "POST",
         body: formData,
+        // 🚫 Do NOT add headers manually, browser will set correct multipart boundary
       });
 
       if (!response.ok) throw new Error("Failed to mimic from file");
@@ -65,7 +67,6 @@ const VoiceMimic = () => {
       const data = await response.json();
       const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
       setAudioSrc(fullUrl);
-
       const audio = new Audio(fullUrl);
       audio.play();
     } catch (error) {
