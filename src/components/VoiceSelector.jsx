@@ -1,16 +1,15 @@
 const voices = [
-    { label: "Rachel (Realistic)", value: "Rachel" },
-    { label: "Domi (Warm Female)", value: "Domi" },
-    { label: "Antoni (British Male)", value: "Antoni" },
-    { label: "Bella (Crisp Female)", value: "Bella" },
-    { label: "Elli (Natural Female)", value: "Elli" },
-    { label: "Arnold (Strong Male)", value: "Arnold" }, // if enabled in your voice list 
+  { label: "Default (US Male)", value: "Default" },
+  { label: "Female (US Female)", value: "Female" },
+  { label: "Male (US Male - Alt)", value: "Male" },
+  { label: "Narrator (British English)", value: "Narrator" },
+  { label: "Tamil (Indian Male)", value: "Tamil" },
 ];
 
 const VoiceSelector = ({ onSelect }) => {
   return (
     <select
-      className="p-2 mt-4 bg-gray-700 text-white border border-gray-500"
+      className="p-2 mt-4 bg-gray-700 text-white border border-gray-500 rounded"
       onChange={(e) => onSelect(e.target.value)}
     >
       <option value="">Select a Voice</option>
