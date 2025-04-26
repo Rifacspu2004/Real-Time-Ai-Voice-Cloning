@@ -5,7 +5,8 @@ import AudioPlayer from "../components/AudioPlayer";
 const CustomMimic = () => {
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
-  const [audioSrc, setAudioSrc] = useState(null);
+  const [uploadedAudioSrc, setUploadedAudioSrc] = useState(null);  // ✅ NEW: For showing uploaded audio
+  const [audioSrc, setAudioSrc] = useState(null);  // ✅ Mimicked audio
   const [showTextInput, setShowTextInput] = useState(false);
   const [inputText, setInputText] = useState("");
 
@@ -14,7 +15,11 @@ const CustomMimic = () => {
     const file = e.target.files[0];
     if (!file) return;
     setSelectedFile(file);
-    setAudioSrc(null);  // Clear old output
+    setAudioSrc(null); // Clear old output
+
+    // ✅ Show uploaded audio immediately
+    const fileUrl = URL.createObjectURL(file);
+    setUploadedAudioSrc(fileUrl);
   };
 
   // ✅ Handle mimic (same content, different voice)
@@ -79,9 +84,11 @@ const CustomMimic = () => {
   };
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-gray-900 to-black text-white px-6 py-10">
+    <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-gray-900 to-black text-white px-6 py-10 overflow-y-auto">
       <div className="w-full max-w-4xl bg-gray-800 p-8 rounded-2xl shadow-2xl">
-        <h1 className="text-4xl font-bold text-yellow-400 mb-6 text-center">🎙️ Custom Voice Mimic</h1>
+        <h1 className="text-4xl font-bold text-yellow-400 mb-6 text-center">
+          🎙️ Custom Voice Mimic
+        </h1>
 
         {/* 🎤 Audio Upload */}
         <div className="mb-6 text-center">
@@ -93,6 +100,14 @@ const CustomMimic = () => {
             className="mx-auto bg-white text-black rounded-md px-4 py-2"
           />
         </div>
+
+        {/* 🔊 Uploaded Audio Player */}
+        {uploadedAudioSrc && (
+          <div className="mt-6">
+          <h2 className="text-lg font-semibold mb-2">🎶 Mimicked Audio Output</h2>
+          <AudioPlayer audioSrc={uploadedAudioSrc} />
+        </div>
+        )}
 
         {/* 🎭 Voice Selector */}
         <div className="mb-6">
@@ -114,8 +129,8 @@ const CustomMimic = () => {
                 placeholder="Enter new content to mimic..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                className="w-full p-4 rounded-lg bg-gray-700 text-white"
-                rows={4}
+                className="w-full p-3 rounded-lg bg-gray-700 text-white resize-none"
+                rows={3}  // ✅ Smaller height textarea
               />
               <button
                 onClick={handleChangeContent}
@@ -128,7 +143,7 @@ const CustomMimic = () => {
         </div>
 
         {/* 🔁 Mimic Button */}
-        <div className="text-center">
+        <div className="text-center mb-4">
           <button
             onClick={handleMimic}
             className="bg-purple-600 hover:bg-purple-700 px-8 py-3 rounded-xl text-xl font-bold"
@@ -137,9 +152,10 @@ const CustomMimic = () => {
           </button>
         </div>
 
-        {/* 🔊 Audio Output */}
+        {/* 🎧 Mimicked Audio Output */}
         {audioSrc && (
           <div className="mt-6">
+            <h2 className="text-lg font-semibold mb-2">🎶 Mimicked Audio Output</h2>
             <AudioPlayer audioSrc={audioSrc} />
           </div>
         )}

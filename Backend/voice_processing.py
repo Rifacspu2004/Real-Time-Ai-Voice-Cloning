@@ -8,6 +8,7 @@ from pydub import AudioSegment
 from whisper.audio import load_audio, log_mel_spectrogram
 import numpy as np
 import scipy.io.wavfile
+import wave
 
 # ✅ Direct ElevenLabs API Key (hardcoded for now)
 GOOGLE_CLOUD_CREDENTIALS = r"C:\Users\FAZIL RIFATH\rifaths-mimicry\Backend\rifa-key.json"
@@ -68,14 +69,37 @@ def mimic_from_file(input_path, output_path, voice="Rachel"):
 
 
 # ✅ Transcribe audio using Google Speech-to-Text (no .env)
+def force_mono_wav(filepath):
+    """Ensure the audio file is mono (single channel)"""
+    audio = AudioSegment.from_file(filepath)
+    if audio.channels > 1:
+        print("🎧 Converting to mono...")
+        audio = audio.set_channels(1)
+        mono_path = filepath.replace(".wav", "_mono.wav")
+        audio.export(mono_path, format="wav")
+        return mono_path
+    return filepath
+
+def get_sample_rate(filepath):
+    """Get the sample rate from WAV file"""
+    with wave.open(filepath, "rb") as wav_file:
+        return wav_file.getframerate()
+
 def transcribe_audio(filepath):
     try:
         if not filepath.endswith(".wav"):
             raise Exception("Only WAV files are supported without ffmpeg")
-        # ✅ Load credentials directly from file path (REPLACE this with your actual JSON file path)
-        credential_path = r"C:\Users\FAZIL RIFATH\rifaths-mimicry\Backend\rifa-key.json"  # 🟡 Replace this
+
+        # ✅ Step 1: Force to mono if needed
+        filepath = force_mono_wav(filepath)
+
+        credential_path = r"C:\Users\FAZIL RIFATH\rifaths-mimicry\Backend\rifa-key.json"
         credentials = service_account.Credentials.from_service_account_file(credential_path)
         client = speech.SpeechClient(credentials=credentials)
+
+        # ✅ Step 2: Detect sample rate
+        sample_rate = get_sample_rate(filepath)
+        print(f"📈 Sample Rate Detected: {sample_rate}")
 
         with io.open(filepath, "rb") as audio_file:
             content = audio_file.read()
@@ -83,7 +107,8 @@ def transcribe_audio(filepath):
         audio = speech.RecognitionAudio(content=content)
 
         config = speech.RecognitionConfig(
-            encoding=speech.RecognitionConfig.AudioEncoding.ENCODING_UNSPECIFIED,
+            encoding=speech.RecognitionConfig.AudioEncoding.LINEAR16,
+            sample_rate_hertz=sample_rate,
             language_code="en-US"
         )
 
