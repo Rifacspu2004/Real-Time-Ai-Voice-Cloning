@@ -139,14 +139,28 @@
 html, body {
   height: 100%;
   margin: 0;
-  overflow: hidden; /* Hides unwanted scrollbar */
+  padding: 0;
+  overflow: auto; /* ✅ allows scrolling */
 }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  padding-bottom: 60px; /* extra space for footer so it doesn't overlap content */
+}
+
+/* Updated footer styles */
 footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
   background-color: black;
   color: white;
   text-align: center;
   padding: 10px;
+  width: 100%;
+  position: relative;
 }
+

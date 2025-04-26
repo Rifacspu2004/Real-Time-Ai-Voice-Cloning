@@ -10,15 +10,20 @@ import Contact from "./Pages/Contact";
 function App() {
   return (
     <Router>
-      <div className="bg-gray-900 text-white min-h-screen">
+      <div className="flex flex-col min-h-screen bg-gray-900 text-white">
         <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/voice-mimic" element={<VoiceMimic />} />
-          <Route path="/custom-mimic" element={<CustomMimic />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
+
+        {/* This ensures the main content scrolls and doesn't get hidden */}
+        <main className="flex-1 px-4 py-8 overflow-auto">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/voice-mimic" element={<VoiceMimic />} />
+            <Route path="/custom-mimic" element={<CustomMimic />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+          </Routes>
+        </main>
+
         <Footer />
       </div>
     </Router>

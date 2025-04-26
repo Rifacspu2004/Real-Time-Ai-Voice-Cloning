@@ -108,32 +108,35 @@ def mimic_voice_route():
         }), 500
 
 # ... [rest of your routes remain unchanged] ...
-
-if __name__ == "__main__":
-    app.run(debug=True, host='0.0.0.0', port=5000)
-
 # === Route: Mimic from Uploaded Voice File ===
 @app.route("/mimic_from_file", methods=["POST"])
 def mimic_from_file_route():
+    if "file" not in request.files:
+        return jsonify({"error": "No file uploaded"}), 400
+
+    file = request.files["file"]
+    voice_label = request.form.get("voice", "Default")
+
+    filename = secure_filename(file.filename)
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    file.save(filepath)
+
     try:
-        if "file" not in request.files:
-            return jsonify({"error": "No file uploaded"}), 400
+        from voice_processing import transcribe_audio
 
-        file = request.files["file"]
-        voice_label = request.form.get("voice", "Default")
+        # Google transcription
+        transcribed_text = transcribe_audio(filepath)
 
-        filename = secure_filename(file.filename)
-        filepath = os.path.join(UPLOAD_DIR, filename)
-        file.save(filepath)
+        # Generate unique output filename
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_filename = f"voice_{timestamp}.mp3"
+        output_path = os.path.join(AUDIO_DIR, output_filename)
 
-        model = whisper.load_model("base")
-        result = model.transcribe(filepath)
-        transcribed_text = result["text"]
-
+        from voice_processing import generate_speech
         result_path = generate_speech(
             text=transcribed_text,
-            output_dir=AUDIO_DIR,
-            voice=voice_label
+            voice=voice_label,
+            output_path=output_path  # Changed from output_dir to output_path
         )
 
         if not result_path:
@@ -145,6 +148,7 @@ def mimic_from_file_route():
         })
 
     except Exception as e:
+        import traceback
         traceback.print_exc()
         return jsonify({"error": f"Failed to process voice file: {str(e)}"}), 500
 
