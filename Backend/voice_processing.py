@@ -49,7 +49,7 @@ def generate_speech(text, output_path, voice="Default"):
         return None
 
 # ✅ Transcribe audio using Google Speech-to-Text
-def transcribe_audio(filepath, language_code="en-US"):
+def transcribe_audio(filepath, language_code="ta-IN"):
     try:
         # ✅ Convert uploaded file to Google STT compatible mono wav
         wav_path = convert_to_mono_wav(filepath)

@@ -1,28 +1,19 @@
 import { useState } from "react";
 import VoiceSelector from "../components/VoiceSelector";
-import FaceGeneration from "../components/FaceGeneration";
 import TextToMimic from "../components/TextToMimic";
 import AudioPlayer from "../components/AudioPlayer";
 
 const VoiceMimic = () => {
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [audioSrc, setAudioSrc] = useState(null);
-  const [selectedFile, setSelectedFile] = useState(null);
 
-  // ✅ Text to mimic handler (JSON-based response)
   const handleMimic = async (text) => {
     if (!selectedVoice) return alert("Please select a voice first!");
-
     try {
       const response = await fetch("http://127.0.0.1:5000/mimic_voice", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          text: text,
-          voice: selectedVoice, // Sends user-friendly voice label like "Robotic"
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice: selectedVoice }),
       });
 
       if (!response.ok) {
@@ -33,72 +24,45 @@ const VoiceMimic = () => {
       const data = await response.json();
       const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
       setAudioSrc(fullUrl);
-
-      // Autoplay
       const audio = new Audio(fullUrl);
       audio.play();
     } catch (error) {
       console.error("API Error:", error.message);
-      alert("Failed to fetch audio.");
-    }
-  };
-
-  // ✅ File upload mimic handler (FIXED)
-  const handleFileUpload = async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    if (!selectedVoice) return alert("Please select a voice first!");
-
-    setSelectedFile(file);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("voice", selectedVoice);
-
-    try {
-      const response = await fetch("http://127.0.0.1:5000/mimic_from_file", {
-        method: "POST",
-        body: formData,
-        // 🚫 Do NOT add headers manually, browser will set correct multipart boundary
-      });
-
-      if (!response.ok) throw new Error("Failed to mimic from file");
-
-      const data = await response.json();
-      const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
-      setAudioSrc(fullUrl);
-      const audio = new Audio(fullUrl);
-      audio.play();
-    } catch (error) {
-      console.error("Error:", error.message);
-      alert("Error processing voice file!");
+      alert("Failed to mimic voice.");
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6 text-center">
-      <div className="glass-box w-full max-w-3xl p-6 text-center">
-        <h2 className="text-4xl font-extrabold text-yellow-400 mb-4 animate-bounce">
-          Choose a Celebrity Voice
-        </h2>
+    <div className="min-h-screen bg-gradient-to-b from-gray-950 to-gray-900 p-6 text-white font-sans">
+      <div className="max-w-4xl mx-auto space-y-8">
 
-        {/* 🎤 Voice Selector */}
-        <VoiceSelector onSelect={setSelectedVoice} />
-        {selectedVoice && <FaceGeneration selectedVoice={selectedVoice} />}
+        {/* App Heading */}
+        <div className="text-center">
+          <h1 className="text-3xl font-semibold tracking-wide text-yellow-400">
+            RIFATH'S MIMICRY
+          </h1>
+          <p className="text-sm text-gray-400 mt-1">AI Voice Changer</p>
+        </div>
 
-        {/* ✍️ Text Input */}
-        <TextToMimic onMimic={handleMimic} />
+        {/* Select Voice */}
+        <section className="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+          <h2 className="text-xl font-semibold text-cyan-300 mb-4">1. Select Voice</h2>
+          <VoiceSelector onSelect={setSelectedVoice} />
+        </section>
 
-        {/* 🎙️ Upload your own voice file */}
-        <input
-          type="file"
-          accept="audio/*"
-          onChange={handleFileUpload}
-          className="mt-4"
-        />
+        {/* Text to Mimic */}
+        <section className="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+          <h2 className="text-xl font-semibold text-pink-300 mb-4">2. Mimic Voice</h2>
+          <TextToMimic onMimic={handleMimic} />
+        </section>
 
-        {/* 🎧 Audio output */}
-        {audioSrc && <AudioPlayer audioSrc={audioSrc} />}
+        {/* Output Audio */}
+        {audioSrc && (
+          <section className="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
+            <h2 className="text-xl font-semibold text-cyan-300 mb-4">3. Output Audio</h2>
+            <AudioPlayer audioSrc={audioSrc} />
+          </section>
+        )}
       </div>
     </div>
   );
