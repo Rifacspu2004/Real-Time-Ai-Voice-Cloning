@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 
-function Login({ setIsLoggedIn }) {
+function Login({ setIsLoggedIn , setUserName}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
@@ -18,6 +18,7 @@ function Login({ setIsLoggedIn }) {
 
       if (response.data.success) {
         setIsLoggedIn(true); // ✅ Update login state
+        setUserName(response.data.user.username);
         navigate("/"); // ✅ Go to home
       } else {
         alert("Invalid credentials");

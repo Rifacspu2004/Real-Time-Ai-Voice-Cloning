@@ -14,17 +14,18 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // ✅ login state
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userName, setUserName] = useState(""); // ✅ login state
 
   return (
     <Router>
       <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} /> {/* Optional: for logout button */}
+        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} userName={userName} /> {/* Optional: for logout button */}
 
         <main className="flex-1 px-4 py-8 overflow-auto">
           <Routes>
             {/* Public Routes */}
-            <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
+            <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} setUserName={setUserName} />} />
             <Route path="/register" element={<Register />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
