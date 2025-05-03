@@ -1,6 +1,6 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./components/AuthContext";
-import ProtectedRoute from "./components/ProtectedRoute";
+// src/App.js
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -14,51 +14,30 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // ✅ login state
+
   return (
     <Router>
-      <AuthProvider>
-        <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-          <Navbar />
+      <div className="flex flex-col min-h-screen bg-gray-900 text-white">
+        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} /> {/* Optional: for logout button */}
 
-          <main className="flex-1 px-4 py-8 overflow-auto">
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
+        <main className="flex-1 px-4 py-8 overflow-auto">
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
 
-              {/* Protected Routes */}
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Home />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/voice-mimic"
-                element={
-                  <ProtectedRoute>
-                    <VoiceMimic />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/custom-mimic"
-                element={
-                  <ProtectedRoute>
-                    <CustomMimic />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </main>
+            {/* Protected Routes */}
+            <Route path="/" element={isLoggedIn ? <Home /> : <Navigate to="/login" />} />
+            <Route path="/voice-mimic" element={isLoggedIn ? <VoiceMimic /> : <Navigate to="/login" />} />
+            <Route path="/custom-mimic" element={isLoggedIn ? <CustomMimic /> : <Navigate to="/login" />} />
+          </Routes>
+        </main>
 
-          <Footer />
-        </div>
-      </AuthProvider>
+        <Footer />
+      </div>
     </Router>
   );
 }

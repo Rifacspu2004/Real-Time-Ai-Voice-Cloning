@@ -1,13 +1,12 @@
+// src/components/Navbar.jsx
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "./AuthContext";
 
-const Navbar = () => {
-  const { user, logout } = useAuth();
+const Navbar = ({ isLoggedIn, setIsLoggedIn, userName }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout();      // Remove user and redirect to login
-    navigate("/login");
+    setIsLoggedIn(false); // ✅ Clear login state
+    navigate("/login");   // ✅ Redirect to login
   };
 
   return (
@@ -20,9 +19,9 @@ const Navbar = () => {
         <Link className="text-white hover:text-yellow-300" to="/about">About</Link>
         <Link className="text-white hover:text-yellow-300" to="/contact">Contact</Link>
 
-        {user ? (
+        {isLoggedIn ? (
           <>
-            <span className="text-gray-300">Hi, {user}</span>
+            <span className="text-gray-300">Hi, {userName}</span>
             <button
               onClick={handleLogout}
               className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
