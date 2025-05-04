@@ -1,14 +1,15 @@
 import { useState } from "react";
 import VoiceSelector from "../components/VoiceSelector";
-import TextToMimic from "../components/TextToMimic";
 import AudioPlayer from "../components/AudioPlayer";
 
 const VoiceMimic = () => {
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [audioSrc, setAudioSrc] = useState(null);
+  const [text, setText] = useState("");
 
-  const handleMimic = async (text) => {
+  const handleMimic = async () => {
     if (!selectedVoice) return alert("Please select a voice first!");
+    if (!text.trim()) return alert("Please enter some text to mimic.");
     try {
       const response = await fetch("http://127.0.0.1:5000/mimic_voice", {
         method: "POST",
@@ -39,7 +40,7 @@ const VoiceMimic = () => {
         {/* App Heading */}
         <div className="text-center">
           <h1 className="text-3xl font-semibold tracking-wide text-yellow-400">
-            RIFATH'S MIMICRY
+            VOICE MIMIC
           </h1>
           <p className="text-sm text-gray-400 mt-1">AI Voice Changer</p>
         </div>
@@ -52,8 +53,28 @@ const VoiceMimic = () => {
 
         {/* Text to Mimic */}
         <section className="bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-700">
-          <h2 className="text-xl font-semibold text-pink-300 mb-4">2. Mimic Voice</h2>
-          <TextToMimic onMimic={handleMimic} />
+          <h2 className="text-xl font-semibold text-cyan-300 mb-4">2. Mimic Voice</h2>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Enter the text to mimic..."
+            className="w-full p-4 rounded-lg bg-gray-900 text-white border border-gray-600 focus:outline-none"
+            rows={4}
+          />
+          <div className="flex gap-4 mt-4">
+            <button
+              onClick={handleMimic}
+              className="bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+            >
+              Mimic Voice
+            </button>
+            <button
+              onClick={() => setText("")}
+              className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+            >
+              Clear Text
+            </button>
+          </div>
         </section>
 
         {/* Output Audio */}

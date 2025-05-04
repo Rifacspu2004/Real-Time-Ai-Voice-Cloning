@@ -140,7 +140,7 @@ const CustomMimic = () => {
     <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-gray-900 to-black text-white px-4 py-8 overflow-y-auto">
       <div className="w-full max-w-4xl bg-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl space-y-8">
 
-        <h1 className="text-3xl md:text-4xl font-bold text-yellow-400 text-center">🎙️ Custom Voice Mimic</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-yellow-400 text-center">🎙️CUSTOM MIMIC</h1>
 
         {/* 1️⃣ Upload Section */}
         <section>

@@ -11,7 +11,7 @@ const Home = () => {
 
       {/* Welcome Content */}
       <div className="welcome-content">
-        <h1 className="home-title">Welcome to RIFATH'S MIMICRY</h1>
+        <h1 className="home-title">WELCOME TO VOICE CHANGER</h1>
         <p className="home-description">
           Experience AI-powered voice mimicry with the best technology. Choose a 
           popular figure's voice or mimic your own!

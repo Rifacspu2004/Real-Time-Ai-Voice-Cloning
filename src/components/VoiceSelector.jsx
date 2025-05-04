@@ -1,9 +1,25 @@
 const voices = [
   { label: "Default (US Male)", value: "Default" },
-  { label: "Female (US Female)", value: "Female" },
-  { label: "Male (US Male - Alt)", value: "Male" },
-  { label: "Narrator (British English)", value: "Narrator" },
-  { label: "Tamil (Indian Male)", value: "Tamil" },
+  { label: "US Male (Natural)", value: "US Male (Natural)" },
+  { label: "US Female (Natural)", value: "US Female (Natural)" },
+  { label: "US Male 2 (Deep Voice)", value: "US Male 2 (Deep)" },
+  { label: "British Male", value: "British Male" },
+  { label: "British Female", value: "British Female" },
+  { label: "Australian Female", value: "Australian Female" },
+  
+  // Tamil Voices
+  { label: "Tamil Female(Authentic)", value: "Tamil Male" },
+  { label: "Tamil Male (Natural)", value: "Tamil Female (Authentic)" },
+  
+  // Malayalam Voices
+  { label: "Malayalam Female", value: "Malayalam Male" },
+  { label: "Malayalam Male", value: "Malayalam Female" },
+  
+  // Special Character Voices
+  { label: "Old Man (Authentic)", value: "Old Man (Authentic)" },
+  { label: "Child (Playful)", value: "Child (Playful)" },
+  { label: "Robotic (Sci-Fi)", value: "Robotic (Sci-Fi)" },
+  { label: "Storyteller (Dramatic)", value: "Storyteller (Dramatic)" }
 ];
 
 const VoiceSelector = ({ onSelect }) => {

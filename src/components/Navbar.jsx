@@ -11,7 +11,7 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn, userName }) => {
 
   return (
     <nav className="bg-black p-4 flex flex-wrap justify-between items-center shadow-lg">
-      <h1 className="text-2xl font-bold text-yellow-400">RIFATH'S MIMICRY</h1>
+      <h1 className="text-2xl font-bold text-yellow-400">VOICE CHANGER</h1>
       <div className="flex gap-4 items-center">
         <Link className="text-white hover:text-yellow-300" to="/">Home</Link>
         <Link className="text-white hover:text-yellow-300" to="/voice-mimic">Voice Mimic</Link>
