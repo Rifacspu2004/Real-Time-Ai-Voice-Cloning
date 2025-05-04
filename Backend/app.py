@@ -116,6 +116,7 @@ def mimic_from_file_route():
 
     file = request.files["file"]
     voice_label = request.form.get("voice", "Default")
+    language_code = request.form.get("language", "en-US")  # Default to English if not provided
 
     filename = secure_filename(file.filename)
     filepath = os.path.join(UPLOAD_DIR, filename)
@@ -124,8 +125,8 @@ def mimic_from_file_route():
     try:
         from voice_processing import transcribe_audio
 
-        # Google transcription
-        transcribed_text = transcribe_audio(filepath)
+        # Google transcription with specified language
+        transcribed_text = transcribe_audio(filepath, language_code=language_code)
 
         # Generate unique output filename
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -136,7 +137,7 @@ def mimic_from_file_route():
         result_path = generate_speech(
             text=transcribed_text,
             voice=voice_label,
-            output_path=output_path  # Changed from output_dir to output_path
+            output_path=output_path
         )
 
         if not result_path:
@@ -183,7 +184,35 @@ def mimic_custom_route():
     except Exception as e:
         traceback.print_exc()
         return jsonify({"error": f"Processing failed: {str(e)}"}), 500
-
+    
+@app.route('/transcribe', methods=['POST'])
+def transcribe():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+        
+    file = request.files['file']
+    language = request.form.get('language', 'en')
+    
+    # Save file temporarily
+    filename = secure_filename(file.filename)
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    file.save(filepath)
+    
+    try:
+        from voice_processing import transcribe_audio
+        # Implement your transcription logic here (e.g., using Whisper)
+        transcribed_text = transcribe_audio(filepath, language)
+        
+        return jsonify({
+            'transcribedText': transcribed_text
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        # Clean up temporary file
+        if os.path.exists(filepath):
+            os.remove(filepath)    
+   
 # === Start Server ===
 if __name__ == "__main__":
     app.run(debug=True, host='0.0.0.0', port=5000)

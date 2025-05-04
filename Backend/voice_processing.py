@@ -49,7 +49,7 @@ def generate_speech(text, output_path, voice="Default"):
         return None
 
 # ✅ Transcribe audio using Google Speech-to-Text
-def transcribe_audio(filepath, language_code="ta-IN"):
+def transcribe_audio(filepath, language_code="en-US"):
     try:
         # ✅ Convert uploaded file to Google STT compatible mono wav
         wav_path = convert_to_mono_wav(filepath)
@@ -64,7 +64,7 @@ def transcribe_audio(filepath, language_code="ta-IN"):
         config = speech.RecognitionConfig(
             encoding=speech.RecognitionConfig.AudioEncoding.LINEAR16,
             sample_rate_hertz=16000,
-            language_code=language_code,
+            language_code=language_code,  # ✅ Accepts any dynamic language
         )
 
         response = client.recognize(config=config, audio=audio)
