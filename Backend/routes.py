@@ -14,12 +14,15 @@ os.makedirs(AUDIO_FOLDER, exist_ok=True)
 
 @routes.route("/mimic", methods=["POST"])
 def mimic_voice():
-    """Upload audio file → transcribe → mimic voice → return mimicked audio"""
+    """Upload audio file → Auto Detect Language → Transcribe → Generate Speech"""
+
     if "file" not in request.files:
         return jsonify({"error": "No file uploaded"}), 400
 
     file = request.files["file"]
-    voice = request.form.get("voice", "Default")
+
+    voice = request.form.get("voice", "US Male")
+    mode = request.form.get("mode", "Native")
 
     if file.filename == "":
         return jsonify({"error": "No selected file"}), 400
@@ -30,23 +33,47 @@ def mimic_voice():
     file.save(input_path)
 
     try:
-        # 1. Transcribe original voice
-        transcribed_text = transcribe_audio(input_path)
+        # Automatic transcription + language detection
+        result = transcribe_audio(input_path)
 
-        # 2. Generate mimicked voice using ElevenLabs
+        transcribed_text = result["text"]
+        detected_language = result["language"]
+
+        # Create output filename
+        output_filename = f"{uuid.uuid4().hex}.mp3"
+        output_path = os.path.join(AUDIO_FOLDER, output_filename)
+
+        # Generate speech
         result_path = generate_speech(
             text=transcribed_text,
+            output_path=output_path,
             voice=voice,
-            output_dir=AUDIO_FOLDER
+            mode=mode
         )
 
         if not result_path:
-            return jsonify({"error": "Voice generation failed"}), 500
+            return jsonify({
+                "success": False,
+                "error": "Voice generation failed"
+            }), 500
 
         return jsonify({
+            "success": True,
             "text": transcribed_text,
-            "audioPath": f"/static/audio/{os.path.basename(result_path)}"
+            "language": detected_language,
+            "audioPath": f"/static/audio/{output_filename}"
         })
 
     except Exception as e:
-        return jsonify({"error": f"Internal server error: {str(e)}"}), 500
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+        try:
+            if os.path.exists(input_path):
+                os.remove(input_path)
+                print(f"🗑 Deleted uploaded file: {input_path}")
+        except Exception as e:
+            print(f"⚠ Cleanup failed: {e}")

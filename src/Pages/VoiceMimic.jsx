@@ -7,7 +7,7 @@ const VoiceMimic = () => {
   const [audioSrc, setAudioSrc] = useState(null);
   const [text, setText] = useState("");
 
-  const handleMimic = async () => {
+  const handleMimic = async () => { 
     if (!selectedVoice) return alert("Please select a voice first!");
     if (!text.trim()) return alert("Please enter some text to mimic.");
     try {
@@ -26,7 +26,6 @@ const VoiceMimic = () => {
       const fullUrl = `http://127.0.0.1:5000${data.audioPath}`;
       setAudioSrc(fullUrl);
       const audio = new Audio(fullUrl);
-      audio.play();
     } catch (error) {
       console.error("API Error:", error.message);
       alert("Failed to mimic voice.");

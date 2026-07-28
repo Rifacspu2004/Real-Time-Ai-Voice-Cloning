@@ -16,6 +16,7 @@ function Register() {
         email,
         password,
       });
+      alert("REGISTRATION SUCCESSFULL")
       navigate("/");
     } catch (err) {
       console.error(err);

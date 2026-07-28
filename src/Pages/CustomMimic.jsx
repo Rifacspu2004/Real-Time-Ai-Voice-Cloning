@@ -5,13 +5,19 @@ import AudioPlayer from "../components/AudioPlayer";
 const CustomMimic = () => {
   const [selectedVoice, setSelectedVoice] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
+
   const [uploadedAudioSrc, setUploadedAudioSrc] = useState(null);
   const [audioSrc, setAudioSrc] = useState(null);
+
   const [showTextInput, setShowTextInput] = useState(false);
   const [inputText, setInputText] = useState("");
-  const [language, setLanguage] = useState("en");
+
   const [showTranscribed, setShowTranscribed] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+
+  // NEW
+  const [detectedLanguage, setDetectedLanguage] = useState("Waiting...");
+  const [speechMode, setSpeechMode] = useState("Native");
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -23,42 +29,49 @@ const CustomMimic = () => {
     setUploadedAudioSrc(fileUrl);
   };
 
-  const handleLanguageChange = (e) => {
-    setLanguage(e.target.value);
-  };
-
   const handleMimic = async () => {
     if (!selectedVoice) {
       alert("Please select a voice first!");
       return;
     }
+
     if (!selectedFile) {
       alert("Please upload an audio file first!");
       return;
     }
 
     const formData = new FormData();
+
     formData.append("file", selectedFile);
     formData.append("voice", selectedVoice);
-    formData.append("language", language);
+    formData.append("mode", speechMode);
 
     try {
-      const res = await fetch("http://127.0.0.1:5000/mimic_from_file", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) throw new Error("Mimic failed");
+      const res = await fetch(
+        "http://127.0.0.1:5000/mimic_from_file",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       const data = await res.json();
-      if (data.audioPath) {
-        setAudioSrc(`http://127.0.0.1:5000${data.audioPath}`);
-      } else {
-        alert("Mimic failed: no audio returned.");
+
+      if (!res.ok) {
+        alert(data.error);
+        return;
       }
-    } catch (error) {
-      console.error("Mimic Error:", error.message);
-      alert("Voice mimic failed.");
+
+      setDetectedLanguage(data.language || "Unknown");
+
+      setAudioSrc(
+        `http://127.0.0.1:5000${data.audioPath}`
+      );
+
+    } catch (err) {
+      console.error(err);
+
+      alert(err.message || "Voice mimic failed.");
     }
   };
 
@@ -79,7 +92,7 @@ const CustomMimic = () => {
         body: JSON.stringify({
           text: inputText,
           voice: selectedVoice,
-          language
+          mode: speechMode
         }),
       });
 
@@ -100,32 +113,51 @@ const CustomMimic = () => {
 
   const handleShowTranscribed = async () => {
     if (!selectedFile) {
-      alert("Please upload an audio file first");
+      alert("Upload a file first");
+      return;
+    }
+
+    if (!selectedVoice) {
+      alert("Please select a voice first!");
       return;
     }
 
     setIsTranscribing(true);
+
+    const formData = new FormData();
+
+    formData.append("file", selectedFile);
+    formData.append("voice", selectedVoice);
+    formData.append("mode", speechMode);
+
     try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("language", language);
-
-      const response = await fetch("http://127.0.0.1:5000/transcribe", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Transcription failed");
-      }
+      const response = await fetch(
+        "http://127.0.0.1:5000/transcribe",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
 
       const data = await response.json();
-      setInputText(data.transcribedText || "No transcription available");
+
+      if (!response.ok) {
+        throw new Error(data.error || "Transcription failed");
+      }
+
+      setInputText(data.transcribedText);
+
+      // Original detected language (en, ta, ml...)
+      setDetectedLanguage(data.language);
+
+      // Optional: if you have this state
+      // setTranslatedLanguage(data.translatedLanguage);
+
       setShowTranscribed(true);
-    } catch (error) {
-      console.error("Transcription Error:", error.message);
-      alert(error.message || "Failed to transcribe audio");
+
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "Transcription failed");
     } finally {
       setIsTranscribing(false);
     }
@@ -156,20 +188,34 @@ const CustomMimic = () => {
               />
             </div>
             <div className="w-full md:w-1/2">
-              <label className="block mb-2 font-medium">Select Audio Language</label>
-              <select
-                value={language}
-                onChange={handleLanguageChange}
-                className="w-full bg-white text-black rounded-md px-3 py-2"
-              >
-                <option value="en">English</option>
-                <option value="ta">Tamil</option>
-                <option value="hi">Hindi</option>
-                <option value="te">Telugu</option>
-                <option value="ml">Malayalam</option>
-                <option value="bn">Bengali</option>
-                <option value="ur">Urdu</option>
-              </select>
+              <label className="block mb-2 font-semibold text-cyan-300">
+                🌍 Detected Language
+              </label>
+
+              <div className="bg-gray-900 border border-cyan-500 rounded-xl p-4 text-center shadow-lg">
+                <p className="text-2xl font-bold text-green-400">
+                  {detectedLanguage}
+                </p>
+                <p className="text-gray-400 mt-1">
+                  Detected Automatically
+                </p>
+              </div>
+
+              <div className="mt-5">
+                <label className="block mb-2 font-semibold text-yellow-300">
+                  🎙 Speech Style
+                </label>
+
+                <select
+                  value={speechMode}
+                  onChange={(e) => setSpeechMode(e.target.value)}
+                  className="w-full bg-gray-900 text-white border border-yellow-500 rounded-xl p-3"
+                >
+                  <option>Native</option>
+                  <option>Accent</option>
+                  <option>Professional</option>
+                </select>
+              </div>
             </div>
           </div>
           {uploadedAudioSrc && (
@@ -236,10 +282,10 @@ const CustomMimic = () => {
             }}
             className="bg-indigo-600 hover:bg-indigo-700 px-6 py-2 rounded-lg font-semibold mb-3"
           >
-            {isTranscribing 
-              ? "Transcribing..." 
-              : showTranscribed 
-                ? "Hide Transcribed Text" 
+            {isTranscribing
+              ? "Transcribing..."
+              : showTranscribed
+                ? "Hide Transcribed Text"
                 : "Display Transcribed Text"}
           </button>
 

@@ -5,14 +5,14 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn, userName }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    setIsLoggedIn(false); // ✅ Clear login state
-    navigate("/login");   // ✅ Redirect to login
+    setIsLoggedIn(false);
+    navigate("/login");
   };
 
   return (
     <nav className="bg-black p-4 flex flex-wrap justify-between items-center shadow-lg">
       <h1 className="text-2xl font-bold text-yellow-400">VOICE CHANGER</h1>
-      <div className="flex gap-4 items-center">
+      <div className="flex gap-4 items-center text-lg"> {/* 👈 Here: text-lg added */}
         <Link className="text-white hover:text-yellow-300" to="/">Home</Link>
         <Link className="text-white hover:text-yellow-300" to="/voice-mimic">Voice Mimic</Link>
         <Link className="text-white hover:text-yellow-300" to="/custom-mimic">Custom Mimic</Link>
