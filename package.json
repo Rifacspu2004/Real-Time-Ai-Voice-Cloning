@@ -13,7 +13,6 @@
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "firebase": "^11.6.1",
     "framer-motion": "^12.4.10",
     "howler": "^2.2.4",
     "lucide-react": "^0.483.0",
@@ -22,20 +21,13 @@
     "react-audio-voice-recorder": "^2.2.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.5.3",
-    "react-scripts": "^5.0.1",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "start": "set NODE_OPTIONS=--openssl-legacy-provider && react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
   },
   "browserslist": {
     "production": [
@@ -50,8 +42,12 @@
     ]
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.4.20",
+    "jsdom": "^31.3.0",
     "postcss": "^8.5.3",
-    "tailwindcss": "^3.3.3"
+    "tailwindcss": "^3.3.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }
